@@ -143,6 +143,10 @@ PRODUCT_PACKAGES += \
     init.wifi.rc \
     ueventd.universal3475.rc
 
+# Newer ueventd versions may ignore the legacy /ueventd.<hardware>.rc, so ship the rules in vendor too
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/ramdisk/etc/ueventd.universal3475.rc:$(TARGET_COPY_OUT_VENDOR)/etc/ueventd.rc
+
 # RenderScript
 PRODUCT_PACKAGES += \
     android.hardware.renderscript@1.0-impl
