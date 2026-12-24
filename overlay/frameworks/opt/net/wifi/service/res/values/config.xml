@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Hardware PNO through cfg80211 scheduled scan (bcmdhd WL_SCHED_SCAN). Android 11 has no
+         software PNO, so without this Wi-Fi does not rescan or reconnect while the screen is off -->
+    <bool translatable="false" name="config_wifi_background_scan_support">true</bool>
+</resources>
