@@ -119,7 +119,9 @@ PRODUCT_PACKAGES += \
 
 # Power
 PRODUCT_PACKAGES += \
-    android.hardware.power@1.0-service.exynos
+    android.hardware.power@1.0-impl \
+    android.hardware.power@1.0-service \
+    power.universal3475
 
 # Permissions
 PRODUCT_COPY_FILES += \
