@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- The bcmdhd driver cannot do SAE; upgrading WPA2 profiles on WPA2/WPA3 transition APs leaves
+         wpa_supplicant with no usable key management ("Failed to select authenticated key management type") -->
+    <bool translatable="false" name="config_wifiSaeUpgradeEnabled">false</bool>
     <!-- Hardware PNO through cfg80211 scheduled scan (bcmdhd WL_SCHED_SCAN). Android 11 has no
          software PNO, so without this Wi-Fi does not rescan or reconnect while the screen is off -->
     <bool translatable="false" name="config_wifi_background_scan_support">true</bool>
