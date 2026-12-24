@@ -139,6 +139,8 @@ BOARD_VIRTUAL_DISPLAY_DISABLE_IDMA_G0 := false
 
 # LIBHWJPEG
 TARGET_USES_UNIVERSAL_LIBHWJPEG := true
+# The stock camera HAL needs the stock libhwjpeg ABI (vendor/samsung prebuilt)
+TARGET_USES_STOCK_LIBHWJPEG := true
 
 # FIMG2D
 BOARD_USES_SKIA_FIMGAPI := true
