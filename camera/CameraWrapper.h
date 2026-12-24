@@ -14,12 +14,17 @@
  * limitations under the License.
  */
 
+#include <utils/Mutex.h>
 #include <utils/String8.h>
 #include <hardware/hardware.h>
 #include <hardware/camera.h>
 #include <camera/Camera.h>
 #include <camera/CameraParameters.h>
 #include <CameraParametersExtra.h>
+#include <set>
 
-static android::Mutex gCameraWrapperLock;
+extern android::Mutex gCameraWrapperLock;
+
+/* the /dev/video10x nodes this process has open */
+void snapshot_video_fds(std::set<int> *fds);
 
