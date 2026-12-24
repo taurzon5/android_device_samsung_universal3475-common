@@ -225,6 +225,7 @@ on boot
 
 on fs
     mount_all /fstab.universal3475
+    swapon_all /fstab.universal3475
     setprop ro.crypto.fuse_sdcard true
 
 # Permissions for ION
