@@ -8,11 +8,12 @@ lib/libhwjpeg.so
 lib/libuniplugin.so
 lib/libsensorlistener.so
 
-# GPS
-bin/gpsd:vendor/bin/gpsd
+# GPS - from SM-T377W T377WVLS3BTJ1. The HAL and libwrappergps must come from the same build as gpsd: the
+# A510F ones speak a different protocol (gpsd asserts "version mismatch in gpsd-libgps")
+bin/gpsd:vendor/bin/gpsd|04e291808ba955c59fbb6cf5436d22952de6c874
 bin/gps.cer:vendor/bin/gps.cer
-lib/hw/gps.default.so:lib/hw/gps.universal7580.so
-lib/libwrappergps.so
+lib/hw/gps.default.so:lib/hw/gps.universal7580.so|989e5af50550c295f38773a402b387f1532eea04
+lib/libwrappergps.so|3821fb34bbc93a1e7e90ebc49fe0e30230bffb9c
 lib/libfloatingfeature.so
 
 # Graphics
