@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The bcmdhd driver cannot do SAE; upgrading WPA2 profiles on WPA2/WPA3 transition APs leaves
+         wpa_supplicant with no usable key management ("Failed to select authenticated key management type") -->
+    <bool translatable="false" name="config_wifiSaeUpgradeEnabled">false</bool>
+</resources>
