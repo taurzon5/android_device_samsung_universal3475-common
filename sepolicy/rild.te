@@ -50,7 +50,6 @@ allow rild mnt_user_file:lnk_file r_file_perms;
 allow rild radio_block_device:blk_file r_file_perms;
 
 # persist.ril.modem.board
-set_prop(modemloader, radio_prop)
 
 # /dev/knox_kap
 allow rild knox_device:chr_file r_file_perms;
@@ -61,3 +60,7 @@ allow rild media_rw_data_file:dir r_dir_perms;
 # /efs
 allow rild sec_efs_file:dir search;
 allow rild sec_efs_file:file r_file_perms;
+
+# Scratch files under /data. Writing them is a neverallow, and rild works without them
+dontaudit rild system_data_file:file { read write };
+dontaudit rild system_data_file:dir write;
