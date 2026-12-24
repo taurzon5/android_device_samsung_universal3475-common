@@ -26,6 +26,8 @@ cc_library_shared {
 
     include_dirs: [
         "frameworks/av/include",
+        "frameworks/av/media/libstagefright/include",
+        "frameworks/av/media/libstagefright/foundation/include",
         "frameworks/native/include/media/hardware",
         "frameworks/native/include/media/openmax",
         "frameworks/native/libs/arect/include",
