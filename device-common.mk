@@ -63,7 +63,9 @@ PRODUCT_HOST_PACKAGES += \
 
 # GPS
 PRODUCT_PACKAGES += \
-    android.hardware.gnss@1.0-impl
+    android.hardware.gnss@1.0-impl \
+    android.hardware.gnss@1.0-service \
+    gpsd_system_symlink
 
 # TV Input
 PRODUCT_PACKAGES += \
@@ -171,7 +173,8 @@ PRODUCT_PACKAGES += \
     libcamera_client_shim \
     libexynoscamera_shim \
     libstagefright_shim \
-    libui_shim
+    libui_shim \
+    libgps_shim
 
 # TextClassifier
 PRODUCT_PACKAGES += \

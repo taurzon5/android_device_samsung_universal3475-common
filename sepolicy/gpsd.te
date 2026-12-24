@@ -51,3 +51,12 @@ allow gpsd node:tcp_socket node_bind;
 # hwservicemanager ready prop
 allow gpsd hwservicemanager:binder call;
 allow gpsd hwservicemanager_prop:file { open read getattr};
+
+# gpsd takes wakelocks through the suspend HAL (also needs the hwservice lookup,
+# otherwise libhardware_legacy logs ISystemSuspend::getService() failed every 20 s)
+wakelock_use(gpsd)
+
+# hwservicemanager identifies its clients through /proc/<pid>/attr/current
+allow hwservicemanager gpsd:dir search;
+allow hwservicemanager gpsd:file { read open getattr };
+allow hwservicemanager gpsd:process getattr;
