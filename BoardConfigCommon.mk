@@ -63,6 +63,8 @@ TARGET_FS_CONFIG_GEN := $(LOCAL_PATH)/config.fs
 TARGET_KERNEL_ARCH := arm
 TARGET_KERNEL_CLANG_COMPILE := true
 TARGET_KERNEL_CLANG_VERSION := r383902b1
+# Not in the Android 12 prebuilts: copy it from a LineageOS 18.1 tree
+TARGET_KERNEL_CLANG_PATH := $(abspath prebuilts/clang/host/linux-x86/clang-r383902b1)
 # 32-bit ARM kernel must be built for the EABI triple (Lineage defaults to arm-linux-gnu-)
 KERNEL_CLANG_TRIPLE := CLANG_TRIPLE=arm-linux-gnueabi-
 TARGET_KERNEL_CROSS_COMPILE_PREFIX := arm-eabi-
