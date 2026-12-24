@@ -149,7 +149,7 @@
 # Mali Device
 /sys/devices/11400000.mali  power_policy    0644    system  system
 /sys/devices/11400000.mali  dvfs_table      0644    radio   system
-/sys/devices/11400000.mali  dvfs_min_lock   0644    radio   system
+/sys/devices/11400000.mali  dvfs_min_lock   0664    radio   system
 /sys/devices/11400000.mali  dvfs_max_lock   0644    radio   system
 /sys/devices/11400000.mali  highspeed_clock 0644    radio   system
 /sys/devices/11400000.mali  highspeed_load  0644    radio   system
