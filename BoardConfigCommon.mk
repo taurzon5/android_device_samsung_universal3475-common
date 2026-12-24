@@ -59,10 +59,16 @@ TARGET_CUSTOM_DTBTOOL := dtbhtoolExynos
 BOARD_ROOT_EXTRA_FOLDERS += efs cpefs
 TARGET_FS_CONFIG_GEN := $(LOCAL_PATH)/config.fs
 
-# Kernel
+# Kernel: built from source with clang 11 (r383902b1) + GNU as/ld from arm-eabi-4.8 (gcc 4.9 hangs on this 3.10 tree)
 TARGET_KERNEL_ARCH := arm
+TARGET_KERNEL_CLANG_COMPILE := true
+TARGET_KERNEL_CLANG_VERSION := r383902b1
+# 32-bit ARM kernel must be built for the EABI triple (Lineage defaults to arm-linux-gnu-)
+KERNEL_CLANG_TRIPLE := CLANG_TRIPLE=arm-linux-gnueabi-
 TARGET_KERNEL_CROSS_COMPILE_PREFIX := arm-eabi-
-KERNEL_TOOLCHAIN := $(BUILD_TOP)/prebuilts/gcc/$(HOST_OS)-x86/arm/arm-eabi-4.8/bin
+KERNEL_TOOLCHAIN := $(abspath prebuilts/gcc/linux-x86/arm/arm-eabi-4.8/bin)
+# Lineage adds clang as HOSTCC; keep its lld flags and add what the old 3.10 host tools need
+TARGET_KERNEL_ADDITIONAL_FLAGS := HOSTCFLAGS="-fuse-ld=lld -std=gnu89 -fcommon -Wno-error" HOSTLDFLAGS="-L/usr/lib/x86_64-linux-gnu -L/usr/lib64 -fuse-ld=lld" KCFLAGS="-Wno-error"
 TARGET_LINUX_KERNEL_VERSION := 3.10
 
 # Kernel config
