@@ -26,8 +26,9 @@ lib/libprotobuf-cpp-fl26.so|f2436050b38e5acb63d36ad7b24a0c2612d68749
 
 # Widevine
 vendor/lib/mediadrm/libdrmclearkeyplugin.so
-lib/libstagefright_hdcp.so
-lib/liboemcrypto.so
-
-# Widevine - from angler (OPR6.170623.017)
-vendor/lib/mediadrm/libwvdrmengine.so|66ba66d047044f92eb0eada1faf6a5799ded90ab
+# HDCP, OEMCrypto and the Widevine plugin - from SM-T377W T377WVLS3BTJ1, which belong together. The plugin
+# needs protobuf's empty_string_, which only libprotobuf-cpp-fl26 has (see extract-files.sh)
+lib/libhdcp2.so|1020e3e849abafdd660129258826cc993823919c
+lib/libstagefright_hdcp.so|4542298888ab8a78f77eae5956038b4508787885
+vendor/lib/liboemcrypto.so:lib/liboemcrypto.so|a512a807fcb0b8c3d6bc5deef646113ec28b1091
+vendor/lib/mediadrm/libwvdrmengine.so|55a2762468870c6a6514199bdbe45e30b7c156e3
