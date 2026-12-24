@@ -20,7 +20,11 @@
 #define LOG_TAG "Camera2Wrapper"
 #include <cutils/log.h>
 
+#include <stdlib.h>
 #include <unistd.h>
+#include <set>
+#include <utils/Condition.h>
+#include <utils/Timers.h>
 #include <stdatomic.h>
 
 #include "CameraWrapper.h"
@@ -47,6 +51,7 @@ typedef struct wrapper_camera2_device {
     camera_device_t base;
     int id;
     camera_device_t *vendor;
+    bool released;
 } wrapper_camera2_device_t;
 
 #define VENDOR_CALL(device, func, ...) ({ \
@@ -351,6 +356,22 @@ static int camera2_recording_enabled(struct camera_device * device)
     return VENDOR_CALL(device, recording_enabled);
 }
 
+/*
+ * Both sensors share one FIMC-Lite interrupt, so only one camera can be open at a time.
+ * Android 11's cameraserver connects every legacy camera briefly at start-up to read its
+ * parameters; open the next one only after the previous one was closed.
+ */
+static android::Condition gOpenCond;
+static int gOpenDevices;
+
+/*
+ * The stock HAL's close() does not release /dev/video10x, its release() does (see
+ * camera2_device_close()); without it the sensor stayed open in the kernel ("already open" /
+ * request_irq EBUSY for the next open). Kept as a safety net: only one camera is open at a time,
+ * so every video node that appeared since the open belongs to it: close those after close().
+ */
+static std::set<int> gFdsBeforeOpen;
+
 static void camera2_release_recording_frame(struct camera_device * device,
                 const void *opaque)
 {
@@ -446,6 +467,7 @@ static int camera2_set_parameters(struct camera_device * device, const char *par
     tmp = camera2_fixup_setparams(CAMERA_ID(device), params);
 
     int ret = VENDOR_CALL(device, set_parameters, tmp);
+    free(tmp);
 
     return ret;
 }
@@ -493,6 +515,7 @@ static void camera2_release(struct camera_device * device)
         return;
 
     VENDOR_CALL(device, release);
+    ((wrapper_camera2_device_t*)device)->released = true;
 }
 
 static int camera2_dump(struct camera_device * device, int fd)
@@ -521,7 +544,41 @@ static int camera2_device_close(hw_device_t* device)
 
     wrapper_dev = (wrapper_camera2_device_t*) device;
 
+    /*
+     * Android 11's HIDL camera device 1.0 (CameraDevice::closeLocked) only calls close(); the
+     * Android 7 framework this HAL was written for called release() before it. The stock HAL
+     * stops its threads in release(), not in its destructor: without it every session left its
+     * autoFocusThread waiting on a condition variable inside the freed SecCameraHardware, and once
+     * that memory was reused the thread woke up and locked a destroyed mutex, which aborts the
+     * camera provider ("pthread_mutex_lock called on a destroyed mutex"). The HAL only accepts
+     * release() with the preview stopped, as the old framework's disconnect() left it.
+     */
+    if (!wrapper_dev->released) {
+        long long start = current_timestamp();
+
+        if (VENDOR_CALL(device, preview_enabled))
+            camera2_stop_preview((struct camera_device *)device);
+        VENDOR_CALL(device, release);
+        wrapper_dev->released = true;
+        ALOGI("%s: camera %d released in %lld ms", __FUNCTION__, wrapper_dev->id,
+                current_timestamp() - start);
+    }
+
     wrapper_dev->vendor->common.close((hw_device_t*)wrapper_dev->vendor);
+    {
+        std::set<int> now;
+
+        snapshot_video_fds(&now);
+        for (std::set<int>::iterator it = now.begin(); it != now.end(); ++it) {
+            if (gFdsBeforeOpen.count(*it) == 0) {
+                ALOGI("closing video node fd %d left open by the vendor close()", *it);
+                close(*it);
+            }
+        }
+    }
+    if (gOpenDevices > 0)
+        gOpenDevices--;
+    gOpenCond.broadcast();
     if (wrapper_dev->base.ops)
         free(wrapper_dev->base.ops);
     free(wrapper_dev);
@@ -556,10 +613,6 @@ int camera2_device_open(const hw_module_t* module, const char* name,
 
     android::Mutex::Autolock lock(gCameraWrapperLock);
 
-    /* Create our callback dispatch thread */
-    cbThread.CreateThread();
-    BlockCbs = 0;
-
     ALOGV("%s", __FUNCTION__);
 
     if (name != NULL) {
@@ -586,10 +639,31 @@ int camera2_device_open(const hw_module_t* module, const char* name,
         memset(camera2_device, 0, sizeof(*camera2_device));
         camera2_device->id = cameraid;
 
+        {
+            nsecs_t deadline = systemTime(SYSTEM_TIME_MONOTONIC) + 4000000000LL;
+
+            while (gOpenDevices > 0) {
+                nsecs_t left = deadline - systemTime(SYSTEM_TIME_MONOTONIC);
+
+                if (left <= 0 || gOpenCond.waitRelative(gCameraWrapperLock, left) != 0) {
+                    ALOGE("another camera is still open");
+                    rv = -EBUSY;
+                    goto fail;
+                }
+            }
+        }
+
+        /* only now: closing the other camera ended its callback thread */
+        cbThread.CreateThread();
+        BlockCbs = 0;
+
+        gFdsBeforeOpen.clear();
+        snapshot_video_fds(&gFdsBeforeOpen);
         rv = gVendorModule->common.methods->open((const hw_module_t*)gVendorModule, name,(hw_device_t**)&(camera2_device->vendor));
         if (rv)
         {
             ALOGE("vendor camera open fail");
+            cbThread.ExitThread();
             goto fail;
         }
         ALOGV("%s: got vendor camera device 0x%08X", __FUNCTION__, (uintptr_t)(camera2_device->vendor));
@@ -597,9 +671,12 @@ int camera2_device_open(const hw_module_t* module, const char* name,
         camera2_ops = (camera_device_ops_t*)malloc(sizeof(*camera2_ops));
         if (!camera2_ops) {
             ALOGE("camera_ops allocation fail");
+            camera2_device->vendor->common.close((hw_device_t*)camera2_device->vendor);
+            cbThread.ExitThread();
             rv = -ENOMEM;
             goto fail;
         }
+        gOpenDevices++;
 
         memset(camera2_ops, 0, sizeof(*camera2_ops));
 
