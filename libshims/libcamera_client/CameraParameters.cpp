@@ -16,6 +16,9 @@
 
 #include "CameraParameters.h"
 
+#include <binder/MemoryHeapBase.h>
+#include <new>
+
 namespace android {
 
 const char CameraParameters::PIXEL_FORMAT_YUV420SP_NV21[] = "nv21";
@@ -26,6 +29,7 @@ const char CameraParameters::EFFECT_POINT_BLUE[] = "point-blue";
 const char CameraParameters::EFFECT_VINTAGE_COLD[] = "vintage-cold";
 const char CameraParameters::EFFECT_VINTAGE_WARM[] = "vintage-warm";
 const char CameraParameters::EFFECT_WASHED[] = "washed";
+const char CameraParameters::KEY_ISO[] = "iso";
 const char CameraParameters::ISO_AUTO[] = "auto";
 const char CameraParameters::ISO_NIGHT[] = "night";
 const char CameraParameters::ISO_SPORTS[] = "sports";
@@ -50,3 +54,13 @@ const char CameraParameters::KEY_SUPPORTED_RT_HDR[] = "rt-hdr-values";
 const char CameraParameters::KEY_RT_HDR[] = "rt-hdr";
 
 }; // namespace android
+/*
+ * The stock camera HAL calls the old MemoryHeapBase(int fd, size_t size, uint32_t flags,
+ * uint32_t offset) constructor; the current one takes an off_t offset (mangled "l", not "j").
+ */
+extern "C" __attribute__((visibility("default")))
+void _ZN7android14MemoryHeapBaseC1Eijjj(android::MemoryHeapBase* thiz, int fd, unsigned int size,
+                                        unsigned int flags, unsigned int offset)
+{
+    new (thiz) android::MemoryHeapBase(fd, size, flags, (off_t)offset);
+}
