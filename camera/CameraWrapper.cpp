@@ -20,6 +20,12 @@
 #define LOG_TAG "CameraWrapper"
 #include <cutils/log.h>
 
+#include <dirent.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <set>
+
 #include "CameraWrapper.h"
 #include "Camera2Wrapper.h"
 
@@ -31,6 +37,8 @@ static int camera_set_callbacks(const camera_module_callbacks_t *callbacks);
 static void camera_get_vendor_tag_ops(vendor_tag_ops_t* ops);
 static int camera_open_legacy(const struct hw_module_t* module, const char* id, uint32_t halVersion, struct hw_device_t** device);
 static int camera_set_torch_mode(const char* camera_id, bool enabled);
+
+android::Mutex gCameraWrapperLock;
 
 static camera_module_t *gVendorModule = 0;
 
@@ -88,20 +96,77 @@ static int camera_device_open(const hw_module_t* module, const char* name,
     return rv;
 }
 
+/*
+ * The stock HAL powers up a sensor and keeps /dev/video10x open while it builds its static
+ * metadata. Both sensors share one FIMC-Lite interrupt, so the other sensor and the real camera
+ * open then fail with EBUSY/EMFILE. Close the video nodes a vendor call leaves open.
+ */
+void snapshot_video_fds(std::set<int> *fds)
+{
+    DIR *d = opendir("/proc/self/fd");
+    struct dirent *e;
+    char path[64], target[128];
+
+    if (!d)
+        return;
+    while ((e = readdir(d)) != NULL) {
+        int fd = atoi(e->d_name);
+        ssize_t n;
+
+        if (fd <= 2 || fd == dirfd(d))
+            continue;
+        snprintf(path, sizeof(path), "/proc/self/fd/%d", fd);
+        n = readlink(path, target, sizeof(target) - 1);
+        if (n <= 0)
+            continue;
+        target[n] = 0;
+        if (!strncmp(target, "/dev/video10", 12))
+            fds->insert(fd);
+    }
+    closedir(d);
+}
+
+class VideoFdGuard {
+public:
+    explicit VideoFdGuard(const char *what) : mLock(gCameraWrapperLock), mWhat(what) {
+        snapshot_video_fds(&mBefore);
+    }
+    ~VideoFdGuard() {
+        std::set<int> after;
+
+        snapshot_video_fds(&after);
+        for (std::set<int>::iterator it = after.begin(); it != after.end(); ++it) {
+            if (mBefore.count(*it) == 0) {
+                ALOGI("closing video node fd %d left open by %s", *it, mWhat);
+                close(*it);
+            }
+        }
+    }
+private:
+    android::Mutex::Autolock mLock; /* or this could close the nodes of a camera being opened */
+    const char *mWhat;
+    std::set<int> mBefore;
+};
+
 static int camera_get_number_of_cameras(void)
 {
     ALOGV("%s", __FUNCTION__);
     if (check_vendor_module())
         return 0;
+    VideoFdGuard guard("get_number_of_cameras");
     return gVendorModule->get_number_of_cameras();
 }
 
 static int camera_get_camera_info(int camera_id, struct camera_info *info)
 {
+    int rv;
+
     ALOGV("%s", __FUNCTION__);
     if (check_vendor_module())
         return 0;
-    return gVendorModule->get_camera_info(camera_id, info);
+    VideoFdGuard guard("get_camera_info");
+    rv = gVendorModule->get_camera_info(camera_id, info);
+    return rv;
 }
 
 static int camera_set_callbacks(const camera_module_callbacks_t *callbacks)
@@ -109,6 +174,7 @@ static int camera_set_callbacks(const camera_module_callbacks_t *callbacks)
     ALOGV("%s", __FUNCTION__);
     if (check_vendor_module())
         return 0;
+    VideoFdGuard guard("set_callbacks");
     return gVendorModule->set_callbacks(callbacks);
 }
 
@@ -117,6 +183,7 @@ static void camera_get_vendor_tag_ops(vendor_tag_ops_t* ops)
     ALOGV("%s", __FUNCTION__);
     if (check_vendor_module())
         return;
+    VideoFdGuard guard("get_vendor_tag_ops");
     return gVendorModule->get_vendor_tag_ops(ops);
 }
 
