@@ -33,8 +33,8 @@ TARGET_SOC := exynos3475
 TARGET_BOOTLOADER_BOARD_NAME := universal3475
 BOARD_VENDOR := samsung
 
-# Binder: the 3.10 kernel is built with the 32-bit binder ABI (protocol 7)
-TARGET_USES_64_BIT_BINDER := false
+# Binder: Android 12 needs the 64-bit binder ABI (protocol 8), also on 32-bit
+TARGET_USES_64_BIT_BINDER := true
 
 # CPU
 TARGET_ARCH := arm
