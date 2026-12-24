@@ -17,3 +17,7 @@ allow hal_power_default sysfs_light:file rw_file_perms;
 # Graphics
 allow hal_power_default sysfs_graphics:dir search;
 allow hal_power_default sysfs_graphics:file rw_file_perms;
+
+# GPU touch boost (power/power.c): raise and restore the Mali DVFS floor (dvfs_min_lock)
+allow hal_power_default sysfs_gpu:dir search;
+allow hal_power_default sysfs_gpu:file rw_file_perms;
