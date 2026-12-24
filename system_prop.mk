@@ -48,3 +48,9 @@ PRODUCT_PROPERTY_OVERRIDES += \
 # Define default initial receive window size in segments.
 PRODUCT_PROPERTY_OVERRIDES += \
     net.tcp.default_init_rwnd=60
+
+# No readahead of whole vdex, odex and art files at every app start (up to 100 MB each by default)
+PRODUCT_PROPERTY_OVERRIDES += \
+    dalvik.vm.madvise.vdexfile.size=0 \
+    dalvik.vm.madvise.odexfile.size=0 \
+    dalvik.vm.madvise.artfile.size=0
