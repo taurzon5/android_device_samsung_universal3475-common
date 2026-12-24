@@ -68,6 +68,10 @@ TARGET_LINUX_KERNEL_VERSION := 3.10
 # Kernel config
 TARGET_KERNEL_SOURCE := kernel/samsung/exynos3475
 
+# The 3.10 kernel carries a memfd_create backport; without this ART refuses memfd on kernels < 3.17
+# and system_server gets no JIT code region (and can crash compiling a JNI stub).
+TARGET_HAS_MEMFD_BACKPORT := true
+
 # Use these flags if the board has a ext4 partition larger than 2gb
 BOARD_HAS_LARGE_FILESYSTEM := true
 TARGET_USERIMAGES_USE_EXT4 := true
