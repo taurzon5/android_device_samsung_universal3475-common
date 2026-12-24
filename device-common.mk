@@ -204,7 +204,8 @@ PRODUCT_PACKAGES += \
     wpa_supplicant.conf \
     android.hardware.wifi@1.0-service \
     android.hardware.wifi@1.0 \
-    android.hardware.wifi@1.0-impl
+    android.hardware.wifi@1.0-impl \
+    WifiOverlayUniversal3475
 
 # Task profiles: Android 12 puts the SurfaceFlinger main and RenderEngine threads into the system-background
 # cpuset, which has only some of the CPUs. Keep them on all of them
