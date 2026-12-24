@@ -52,3 +52,9 @@ PRODUCT_PROPERTY_OVERRIDES += \
 # FUSE passthrough for /sdcard reads and writes
 PRODUCT_PROPERTY_OVERRIDES += \
     persist.sys.fuse.passthrough.enable=true
+
+# No readahead of whole vdex, odex and art files at every app start (up to 100 MB each by default)
+PRODUCT_PROPERTY_OVERRIDES += \
+    dalvik.vm.madvise.vdexfile.size=0 \
+    dalvik.vm.madvise.odexfile.size=0 \
+    dalvik.vm.madvise.artfile.size=0
