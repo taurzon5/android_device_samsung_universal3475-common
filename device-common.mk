@@ -18,14 +18,10 @@ LOCAL_PATH := device/samsung/universal3475-common
 
 DEVICE_PACKAGE_OVERLAYS += $(LOCAL_PATH)/overlay
 
-# ADB Insecure
+# ADB
 PRODUCT_PROPERTY_OVERRIDES += \
-    ro.secure=0 \
-    ro.adb.secure=0 \
-    ro.debuggable=1 \
     persist.service.adb.enable=1 \
-    persist.service.debuggable=1 \
-    persist.sys.usb.config=mtp,adb
+    persist.service.debuggable=1
 
 
 PRODUCT_COPY_FILES += \
