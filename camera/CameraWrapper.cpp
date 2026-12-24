@@ -20,6 +20,7 @@
 #define LOG_TAG "CameraWrapper"
 #include <cutils/log.h>
 
+#include <cutils/properties.h>
 #include <dirent.h>
 #include <stdlib.h>
 #include <string.h>
@@ -166,6 +167,15 @@ static int camera_get_camera_info(int camera_id, struct camera_info *info)
         return 0;
     VideoFdGuard guard("get_camera_info");
     rv = gVendorModule->get_camera_info(camera_id, info);
+    if (rv == 0 && info) {
+        char val[PROPERTY_VALUE_MAX];
+        char key[64];
+
+        /* for devices whose sensors are not mounted as the stock HAL reports */
+        snprintf(key, sizeof(key), "ro.vendor.camera.orientation.%d", camera_id);
+        if (property_get(key, val, "") > 0)
+            info->orientation = atoi(val);
+    }
     return rv;
 }
 
