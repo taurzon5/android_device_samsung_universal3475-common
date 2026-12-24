@@ -163,6 +163,7 @@ PRODUCT_COPY_FILES += \
 # Sensors
 PRODUCT_PACKAGES += \
     android.hardware.sensors@1.0-impl \
+    android.hardware.sensors@1.0-service \
     android.hardware.vibrator@1.0-impl \
     android.hardware.vibrator@1.0-service
 
@@ -215,3 +216,7 @@ $(call inherit-product, hardware/samsung_slsi/exynos3475/exynos3475.mk)
 
 # call the proprietary setup
 $(call inherit-product, vendor/samsung/universal3475-common/universal3475-common-vendor.mk)
+
+# Sensors service with access to the input devices
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/sensors/init.sensors.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.sensors.rc
