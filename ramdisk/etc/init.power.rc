@@ -18,3 +18,22 @@ on boot
 # Kernel Workqueue
     chown system system /sys/module/workqueue/parameters/power_efficient
     chmod 0664 /sys/module/workqueue/parameters/power_efficient
+
+# Mali GPU: use the interactive governor with a floor of 350 MHz, and go to the top level above 70% load.
+# The default settings dropped to 160-266 MHz between frames. A kernel with CONFIG_EXYNOS3475_OVERCLOCK
+# has a 933 MHz level; the stock tables end at 667 MHz and reject the second write.
+on boot
+    write /sys/devices/11400000.mali/dvfs_governor 1
+    write /sys/devices/11400000.mali/highspeed_clock 667
+    write /sys/devices/11400000.mali/highspeed_clock 933
+    write /sys/devices/11400000.mali/highspeed_load 70
+    write /sys/devices/11400000.mali/dvfs_min_lock 350
+
+# CPU: ramp up earlier. The defaults only ever used 403 MHz or the top level, with nothing in between.
+on boot
+    write /sys/devices/system/cpu/cpufreq/interactive/go_hispeed_load 65
+    write /sys/devices/system/cpu/cpufreq/interactive/hispeed_freq 1300000
+    write /sys/devices/system/cpu/cpufreq/interactive/target_loads "70 1300000:85"
+    write /sys/devices/system/cpu/cpufreq/interactive/min_sample_time 60000
+    write /sys/devices/system/cpu/cpufreq/interactive/timer_rate 10000
+    write /sys/devices/system/cpu/cpufreq/interactive/boostpulse_duration 200000
