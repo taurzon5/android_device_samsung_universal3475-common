@@ -48,4 +48,11 @@ allow cpboot-daemon proc_dt_firmware:file { open read };
 # set properties on boot
 set_prop(cpboot-daemon, cpboot-daemon_prop)
 set_prop(cpboot-daemon, radio_prop)
-set_prop(cpboot-daemon, system_prop)
+
+# /sys/devices/virtual/sec/switch/attached_dev
+allow cpboot-daemon sysfs_sec:file r_file_perms;
+allow cpboot-daemon sysfs_sec:dir search;
+allow cpboot-daemon proc_stat:file r_file_perms;
+
+# cbd opens the property area
+allow cpboot-daemon properties_device:dir r_dir_perms;

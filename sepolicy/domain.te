@@ -1,0 +1,2 @@
+# The linker checks the TARGET_LD_SHIM_LIBS entry for mediaserver in every process
+dontaudit domain mediaserver_exec:file { getattr read };

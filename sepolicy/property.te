@@ -1,11 +1,20 @@
 # CP-Boot Daemon
-type cpboot-daemon_prop, property_type;
+vendor_internal_prop(cpboot-daemon_prop)
 
 # modemloader
-type modemloader_prop, property_type;
+vendor_internal_prop(modemloader_prop)
 
 # mobicore (tee)
-type tee_prop, property_type;
+vendor_internal_prop(tee_prop)
 
 # sswap
-type sswap_prop, property_type;
+vendor_internal_prop(sswap_prop)
+
+# This device upgraded from 7.1, so AOSP's compatible_property_only() grants in
+# system/sepolicy/private/domain.te are not active. Mirror them for the Android
+# 11 properties that are otherwise denied to system_server, zygote, bootanim.
+get_prop({coredomain appdomain shell}, exported_camera_prop)
+get_prop({coredomain appdomain shell}, userspace_reboot_config_prop)
+get_prop({coredomain shell}, userspace_reboot_exported_prop)
+get_prop({coredomain shell}, userspace_reboot_log_prop)
+get_prop({coredomain shell}, userspace_reboot_test_prop)
