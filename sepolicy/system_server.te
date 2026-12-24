@@ -58,3 +58,5 @@ unix_socket_connect(system_server, property, gpsd)
 
 # dumpsys meminfo reads the Mali debugfs memory profile
 dontaudit system_server debugfs:file { getattr open read };
+
+get_prop(system_server, build_bootimage_prop)
